@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#12070A">
+    <title>MARUTI EVENTS | Client Photo Gallery</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        royal: {
+                            dark: '#12070A',
+                            card: '#1D0E12',
+                            maroon: '#3A0A14',
+                            maroonLight: '#52101E',
+                            gold: '#D4AF37',
+                            goldLight: '#F3D77E',
+                            goldDark: '#AA821E',
+                            cream: '#FBF5E6'
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        playfair: ['Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'Noto Sans Gujarati', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #100608;
+            background-image:
+                radial-gradient(ellipse at top right, rgba(212, 175, 55, 0.14), transparent 55%),
+                radial-gradient(ellipse at bottom left, rgba(90, 15, 32, 0.35), transparent 60%);
+            background-attachment: fixed;
+            color: #FBF5E6;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #E5C158, #FFF2B2, #D4AF37, #B08420);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #F7DF8E 50%, #B08420 100%);
+            color: #1A080C;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .gold-btn:active {
+            transform: scale(0.97);
+        }
+        .glass-card {
+            background: linear-gradient(155deg, rgba(64, 13, 25, 0.58), rgba(22, 10, 14, 0.92));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.26);
+        }
+        .input-royal {
+            background-color: rgba(16, 7, 10, 0.88);
+            border: 1px solid rgba(212, 175, 55, 0.32);
+            color: #FBF5E6;
+        }
+        .input-royal:focus {
+            outline: none;
+            border-color: #F3D77E;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen pb-28 overflow-x-hidden selection:bg-royal-gold selection:text-royal-dark">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-royal-dark/92 backdrop-blur-xl border-b border-royal-gold/25 px-4 py-3 shadow-lg">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+            <!-- Brand Logo & Name -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="setCategory('All')">
+                <div class="w-11 h-11 rounded-full border-2 border-royal-gold bg-black flex items-center justify-center overflow-hidden shadow-md shrink-0">
+                    <img id="brand-logo-img" src="logo.jpg" alt="MARUTI EVENTS"
+                         onerror="this.style.display='none'; document.getElementById('brand-logo-fallback').classList.remove('hidden');"
+                         class="w-full h-full object-cover">
+                    <span id="brand-logo-fallback" class="hidden font-cinzel font-bold text-lg gold-text">M</span>
+                </div>
+                <div>
+                    <h1 class="font-cinzel font-bold text-base sm:text-lg tracking-wider gold-text leading-tight">MARUTI EVENTS</h1>
+                    <p class="text-[11px] text-royal-cream/70 leading-tight">Client Photo Gallery • Kadi</p>
+                </div>
+            </div>
+
+            <!-- Admin Controls (Add Photo & Categories hidden until Admin Unlocked) -->
+            <div class="flex items-center gap-2">
+                <button id="btn-add-photo" onclick="openAddPhotoModal()"
+                        class="hidden gold-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">ફોટો ઉમેરો</span>
+                </button>
+                <button id="btn-categories" onclick="openCategoriesModal()"
+                        class="hidden px-3 py-2 rounded-xl border border-royal-gold/40 bg-royal-card text-royal-gold text-xs font-semibold flex items-center gap-1.5 hover:bg-royal-maroon/60">
+                    <i class="fa-solid fa-folder-gear"></i> <span class="hidden sm:inline">Categories</span>
+                </button>
+                <button id="btn-admin-toggle" onclick="openAdminAction()"
+                        class="px-3 py-2 rounded-xl border border-royal-gold/35 bg-royal-card text-royal-cream/85 text-xs font-semibold flex items-center gap-1.5 hover:border-royal-gold">
+                    <i id="admin-lock-icon" class="fa-solid fa-lock text-royal-gold"></i>
+                    <span id="admin-btn-label">Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CATEGORY FILTER CHIPS ==================== -->
+    <div class="sticky top-[68px] z-30 bg-royal-dark/85 backdrop-blur-md border-b border-royal-gold/15 px-4 py-2.5">
+        <div id="category-tabs" class="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- ==================== MAIN GALLERY CONTENT ==================== -->
+    <main class="max-w-6xl mx-auto px-4 pt-5">
+        <!-- Back to Folders Bar (visible when inside a specific folder) -->
+        <div id="folder-header-bar" class="hidden flex items-center justify-between gap-3 mb-4 pb-3 border-b border-royal-gold/20">
+            <button onclick="setCategory('All')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-royal-gold/40 bg-royal-card text-royal-gold text-xs font-semibold hover:bg-royal-maroon/60">
+                <i class="fa-solid fa-arrow-left"></i> બધા ફોલ્ડર
+            </button>
+            <div class="text-right">
+                <h2 id="active-folder-title" class="font-playfair text-lg font-bold gold-text leading-tight">Folder</h2>
+                <p id="active-folder-count" class="text-[11px] text-royal-cream/70">0 ફોટા</p>
+            </div>
+        </div>
+
+        <!-- Folder Grid (All view) / Photo Grid (Inside Folder) -->
+        <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Populated by JS -->
+        </div>
+    </main>
+
+    <!-- ==================== FLOATING WHATSAPP SELECTION BAR ==================== -->
+    <div id="selection-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-lg glass-card border border-[#25D366]/60 rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3">
+        <div>
+            <p class="text-xs font-bold text-royal-cream"><span id="selected-count">0</span> ફોટા પસંદ કર્યા</p>
+            <button onclick="clearSelection()" class="text-[11px] text-royal-gold hover:underline">પસંદગી કાઢો (Clear)</button>
+        </div>
+        <button onclick="sendSelectedToWhatsApp()" class="px-4 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold flex items-center gap-2 shadow-lg hover:bg-[#1ebe5d]">
+            <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp મોકલો
+        </button>
+    </div>
+
+    <!-- ==================== FULL-SCREEN LIGHTBOX (SWIPE + ZOOM) ==================== -->
+    <div id="lightbox" class="hidden fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-5">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-3 z-10">
+            <div>
+                <p id="lb-category" class="text-xs font-bold uppercase tracking-wider text-royal-gold">Category</p>
+                <p id="lb-counter" class="text-[11px] text-royal-cream/70">1 / 1</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="lb-select-btn" onclick="toggleSelectCurrentLightbox()"
+                        class="px-3 py-2 rounded-xl border border-royal-gold/40 bg-royal-card text-xs font-semibold text-royal-cream flex items-center gap-1.5">
+                    <i class="fa-regular fa-circle-check"></i> Select
+                </button>
+                <button id="lb-delete-btn" onclick="deleteCurrentLightboxPhoto()"
+                        class="hidden w-9 h-9 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 flex items-center justify-center">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                </button>
+                <button onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Swipe & Zoom Image Container -->
+        <div class="relative w-full max-w-4xl flex-1 flex items-center justify-center my-3 mx-auto overflow-hidden" id="lb-swipe-area" style="touch-action: none;">
+            <button onclick="stepLightbox(-1)" class="hidden sm:flex absolute left-1 sm:left-3 z-10 w-10 h-10 rounded-full bg-black/60 border border-royal-gold/40 text-royal-gold items-center justify-center hover:bg-royal-gold hover:text-royal-dark">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <img id="lb-img" src="" alt="Decoration Preview"
+                 class="max-h-[70vh] max-w-full rounded-2xl object-contain border border-royal-gold/30 shadow-2xl select-none transition-transform duration-150 origin-center"
+                 style="touch-action: none;">
+            <button onclick="stepLightbox(1)" class="hidden sm:flex absolute right-1 sm:right-3 z-10 w-10 h-10 rounded-full bg-black/60 border border-royal-gold/40 text-royal-gold items-center justify-center hover:bg-royal-gold hover:text-royal-dark">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <div class="sm:hidden absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/60 text-[10px] text-royal-cream/80 pointer-events-none whitespace-nowrap">
+                Swipe ↔ સાઈડમાં • Double-tap / Pinch ઝૂમ
+            </div>
+        </div>
+
+        <!-- Bottom Book CTA -->
+        <div class="flex flex-col items-center gap-2 z-10">
+            <p id="lb-title" class="text-xs sm:text-sm text-royal-cream/90 text-center max-w-lg"></p>
+            <button onclick="bookCurrentLightbox()" class="w-full max-w-sm py-3 rounded-xl bg-[#25D366] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg hover:bg-[#1ebe5d]">
+                <i class="fa-brands fa-whatsapp text-lg"></i> આ ડિઝાઇન બુક કરો (Book This)
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN PIN MODAL ==================== -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl w-full max-w-xs p-6 text-center border border-royal-gold/40">
+            <div class="w-12 h-12 rounded-full bg-royal-gold/15 border border-royal-gold/40 text-royal-gold flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-cinzel font-bold text-lg gold-text mb-1">Admin Login</h3>
+            <p class="text-xs text-royal-cream/70 mb-4">ફોટા અપલોડ / ફેરફાર કરવા PIN નાખો<br><span class="text-[10px] text-royal-cream/50">(Default PIN: 1234)</span></p>
+            <form onsubmit="handleAdminPinSubmit(event)" class="space-y-3">
+                <input type="password" id="admin-pin-input" inputmode="numeric" placeholder="••••"
+                       class="input-royal w-full px-4 py-3 rounded-xl text-center text-xl tracking-[0.35em] font-bold">
+                <p id="admin-pin-error" class="hidden text-xs text-red-400">ખોટો PIN! ફરી પ્રયાસ કરો.</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="closePinModal()" class="py-2.5 rounded-xl border border-royal-gold/30 text-royal-cream text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="gold-btn py-2.5 rounded-xl text-xs font-bold">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ADD PHOTO MODAL ==================== -->
+    <div id="add-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl w-full max-w-md p-5 border border-royal-gold/40 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-royal-gold/20">
+                <h3 class="font-bold text-base gold-text"><i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> નવા ફોટા અપલોડ કરો</h3>
+                <button onclick="closeAddPhotoModal()" class="text-royal-cream/70 hover:text-royal-gold"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="add-photo-form" onsubmit="handleAddPhoto(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-royal-gold font-medium mb-1">કેટેગરી / ફોલ્ડર પસંદ કરો *</label>
+                    <select id="photo-category" required class="input-royal w-full px-3 py-2.5 rounded-xl text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs text-royal-gold font-medium mb-1">ફોટાની વિગત / ટાઇટલ (Optional)</label>
+                    <input type="text" id="photo-title" placeholder="દા.ત. Royal Balloon Theme" class="input-royal w-full px-3 py-2.5 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-royal-gold font-medium mb-1">ફોનમાંથી ફોટા પસંદ કરો (એકસાથે ઘણા) *</label>
+                    <input type="file" id="photo-file" accept="image/*" multiple required
+                           class="input-royal w-full px-3 py-2 rounded-xl text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-royal-gold file:text-royal-dark file:font-bold">
+                </div>
+                <p id="upload-progress" class="hidden text-xs text-royal-gold text-center font-medium"></p>
+                <button type="submit" id="upload-submit-btn" class="gold-btn w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-upload"></i> અપલોડ અને સેવ કરો
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CATEGORIES & ADMIN SETTINGS MODAL ==================== -->
+    <div id="categories-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card rounded-2xl w-full max-w-md p-5 border border-royal-gold/40 my-auto max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="flex items-center justify-between pb-2 border-b border-royal-gold/20">
+                <h3 class="font-bold text-base gold-text"><i class="fa-solid fa-folder-gear mr-1.5"></i> Categories &amp; Admin Settings</h3>
+                <button onclick="closeCategoriesModal()" class="text-royal-cream/70 hover:text-royal-gold"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <!-- Add Category -->
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold text-royal-gold uppercase tracking-wider">નવી કેટેગરી / ફોલ્ડર ઉમેરો</h4>
+                <div class="flex gap-2">
+                    <input type="text" id="new-cat-name" placeholder="દા.ત. Engagement / Car Decor" class="input-royal flex-1 px-3 py-2 rounded-xl text-xs">
+                    <button onclick="addCategory()" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold shrink-0">Add</button>
+                </div>
+            </div>
+
+            <!-- Manage Categories List -->
+            <div id="categories-manage-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+
+            <!-- Change PIN -->
+            <div class="pt-3 border-t border-royal-gold/20 space-y-2">
+                <h4 class="text-xs font-bold text-royal-gold uppercase tracking-wider"><i class="fa-solid fa-key mr-1"></i> Admin PIN બદલો</h4>
+                <div class="flex gap-2">
+                    <input type="password" id="new-admin-pin" placeholder="New PIN (4+ digits)" class="input-royal flex-1 px-3 py-2 rounded-xl text-xs">
+                    <button onclick="changeAdminPin()" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold">Save</button>
+                </div>
+            </div>
+
+            <!-- Brand Logo Upload -->
+            <div class="pt-3 border-t border-royal-gold/20 space-y-2">
+                <h4 class="text-xs font-bold text-royal-gold uppercase tracking-wider"><i class="fa-solid fa-image mr-1"></i> બ્રાન્ડ લોગો બદલો (Upload Logo)</h4>
+                <input type="file" accept="image/*" onchange="handleLogoUpload(event)"
+                       class="input-royal w-full px-3 py-2 rounded-xl text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-royal-gold file:text-royal-dark file:font-bold">
+            </div>
+
+            <!-- Cloud Status -->
+            <div class="pt-3 border-t border-royal-gold/20 space-y-1.5">
+                <h4 class="text-xs font-bold text-royal-gold uppercase tracking-wider"><i class="fa-solid fa-cloud mr-1"></i> Online Cloud Sync Status</h4>
+                <p id="cloud-status-text" class="text-xs text-royal-cream/75">Checking connection...</p>
+            </div>
+
+            <!-- Lock Admin -->
+            <button onclick="lockAdmin()" class="w-full py-2.5 rounded-xl bg-red-900/50 border border-red-500/40 text-red-200 text-xs font-bold flex items-center justify-center gap-2 hover:bg-red-800/60">
+                <i class="fa-solid fa-lock"></i> Admin Lock કરો (Log Out)
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[90] bg-royal-gold text-royal-dark px-5 py-2.5 rounded-full shadow-2xl text-xs font-bold whitespace-nowrap"></div>
+
+    <!-- ==================== FIREBASE + APP SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Your Firebase Config (connected directly so all phones sync automatically)
+        const EMBEDDED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAJh9RtIJrbVFDb5KcSx_tpvstRbC100G0",
+            authDomain: "maruti-events.firebaseapp.com",
+            projectId: "maruti-events",
+            storageBucket: "maruti-events.firebasestorage.app",
+            messagingSenderId: "451806668920",
+            appId: "1:451806668920:web:2fbd14b6d97148d61d658d"
+        };
+
+        const APP_ID = 'maruti-events-gallery';
+        const WHATSAPP_NUMBER = '919723828206';
+
+        const DEFAULT_CATS = [
+            'Wedding',
+            'Cold Fire & Smoke',
+            'Haldi & Mehndi',
+            'Baby Shower & Anniversary',
+            'Birthday & Balloon'
+        ];
+
+        const DEFAULT_PHOTOS = [
+            { id: 'def-1', category: 'Wedding', title: 'Royal Reception Stage', dataUrl: 'https://placehold.co/600x700/3A0A14/F3D77E?text=Royal+Wedding+Stage' },
+            { id: 'def-2', category: 'Cold Fire & Smoke', title: 'Sparkular Couple Entry', dataUrl: 'https://placehold.co/600x700/1A0E1A/F3D77E?text=Cold+Fire+Entry' },
+            { id: 'def-3', category: 'Haldi & Mehndi', title: 'Marigold Traditional Arch', dataUrl: 'https://placehold.co/600x700/8A5A00/FBF5E6?text=Haldi+%26+Mehndi' },
+            { id: 'def-4', category: 'Baby Shower & Anniversary', title: 'Pastel Welcome Baby', dataUrl: 'https://placehold.co/600x700/542736/FBF5E6?text=Baby+Shower' },
+            { id: 'def-5', category: 'Birthday & Balloon', title: 'Chrome Balloon Arch', dataUrl: 'https://placehold.co/600x700/2C163B/F3D77E?text=Birthday+Balloon' }
+        ];
+
+        // State
+        let db = null;
+        let auth = null;
+        let user = null;
+        let cloudReady = false;
+
+        let categories = [...DEFAULT_CATS];
+        let photos = [...DEFAULT_PHOTOS];
+        let currentCategory = 'All';
+        let adminPin = '1234';
+        let isAdminUnlocked = false;
+        let brandLogoUrl = '';
+
+        let activeLightboxIdx = 0;
+        let selectedPhotoIds = new Set();
+
+        // Zoom & Swipe state
+        let lbScale = 1;
+        let lbTranslateX = 0;
+        let lbTranslateY = 0;
+        let lbStartX = 0;
+        let lbStartY = 0;
+        let lbLastTap = 0;
+        let lbPinchStartDist = 0;
+        let lbPinchStartScale = 1;
+        let lbIsSwiping = false;
+
+        function setCloudStatus(text, isOk = false) {
+            const el = document.getElementById('cloud-status-text');
+            if (!el) return;
+            el.textContent = text;
+            el.className = isOk ? 'text-xs font-semibold text-emerald-400' : 'text-xs font-semibold text-amber-300';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2400);
+        }
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        // Compress uploaded image to fit Firestore document size limit cleanly
+        function compressImage(file, maxW = 1000, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxW) {
+                            h = Math.round((h * maxW) / w);
+                            w = maxW;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function initGallery() {
+            renderCategoryUI();
+            renderGallery();
+            try {
+                const app = initializeApp(EMBEDDED_FIREBASE_CONFIG);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                const cred = await signInAnonymously(auth);
+                user = cred.user;
+                cloudReady = true;
+                setCloudStatus('Status: Online Connected ✅ (બધા ફોનમાં અપડેટ થશે)', true);
+                subscribeCloudData();
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setCloudStatus('Status: Offline / Error — Rules અથવા Anonymous Login ચેક કરો', false);
+            }
+        }
+
+        function subscribeCloudData() {
+            if (!db || !user) return;
+            // Listen to Settings (categories, pin, logo)
+            const settingsRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'settings', 'main');
+            onSnapshot(settingsRef, (snap) => {
+                if (snap.exists()) {
+                    const d = snap.data();
+                    if (Array.isArray(d.categories) && d.categories.length > 0) categories = d.categories;
+                    if (d.pin) adminPin = String(d.pin);
+                    if (d.logoUrl) {
+                        brandLogoUrl = d.logoUrl;
+                        const img = document.getElementById('brand-logo-img');
+                        const fb = document.getElementById('brand-logo-fallback');
+                        img.src = brandLogoUrl;
+                        img.style.display = '';
+                        fb.classList.add('hidden');
+                    }
+                    renderCategoryUI();
+                    renderGallery();
+                }
+            }, (err) => console.error('Settings sync error:', err));
+
+            // Listen to Photos collection
+            const photosCol = collection(db, 'artifacts', APP_ID, 'public', 'data', 'photos');
+            onSnapshot(photosCol, (snap) => {
+                const list = [];
+                snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                photos = list.length > 0 ? list : [...DEFAULT_PHOTOS];
+                renderGallery();
+            }, (err) => console.error('Photos sync error:', err));
+        }
+
+        async function saveSettingsToCloud() {
+            if (!cloudReady || !db || !user) return;
+            const settingsRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'settings', 'main');
+            await setDoc(settingsRef, {
+                categories,
+                pin: adminPin,
+                logoUrl: brandLogoUrl || ''
+            }, { merge: true });
+        }
+
+        // ==================== CATEGORY & FOLDER UI ====================
+        function getFilteredPhotos() {
+            if (currentCategory === 'All') return photos;
+            return photos.filter(p => p.category === currentCategory);
+        }
+
+        function setCategory(cat, fromHistory = false) {
+            if (!fromHistory && cat !== currentCategory) {
+                if (cat === 'All') history.pushState({ view: 'all' }, '');
+                else history.pushState({ view: 'folder', category: cat }, '');
+            }
+            currentCategory = cat;
+            renderCategoryUI();
+            renderGallery();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderCategoryUI() {
+            // Horizontal chips
+            const tabs = document.getElementById('category-tabs');
+            const allTabs = ['All', ...categories];
+            tabs.innerHTML = allTabs.map(c => {
+                const active = c === currentCategory;
+                const cls = active
+                    ? 'bg-royal-gold text-royal-dark border-royal-gold font-bold'
+                    : 'bg-royal-card text-royal-cream border-royal-gold/30 hover:border-royal-gold font-medium';
+                const label = c === 'All' ? 'બધા ફોલ્ડર (All)' : escapeAttr(c);
+                return `<button onclick="setCategory('${escapeAttr(c)}')" class="shrink-0 px-4 py-1.5 rounded-full text-xs border transition-all ${cls}">${label}</button>`;
+            }).join('');
+
+            // Add Photo dropdown
+            const sel = document.getElementById('photo-category');
+            if (sel) {
+                const prev = sel.value;
+                sel.innerHTML = categories.map(c => `<option value="${escapeAttr(c)}">${escapeAttr(c)}</option>`).join('');
+                if (prev && categories.includes(prev)) sel.value = prev;
+            }
+
+            // Categories Manage List in Modal
+            const mList = document.getElementById('categories-manage-list');
+            if (mList) {
+                mList.innerHTML = categories.map((c, idx) => `
+                    <div class="flex items-center justify-between gap-2 bg-royal-dark/75 border border-royal-gold/25 rounded-xl px-3 py-2 text-xs">
+                        <span class="truncate text-royal-cream font-medium">${escapeAttr(c)}</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="renameCategory(${idx})" class="text-royal-gold hover:text-royal-goldLight" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteCategory(${idx})" class="text-red-400 hover:text-red-300" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const bar = document.getElementById('folder-header-bar');
+
+            // Phone Gallery Folder View when on "All"
+            if (currentCategory === 'All') {
+                bar.classList.add('hidden');
+                grid.innerHTML = categories.map(cat => {
+                    const catPhotos = photos.filter(p => p.category === cat);
+                    const cover = catPhotos[0]?.dataUrl || 'https://placehold.co/400x400/2A0D14/D4AF37?text=' + encodeURIComponent(cat);
+                    return `
+                    <div onclick="setCategory('${escapeAttr(cat)}')"
+                         class="glass-card rounded-2xl overflow-hidden cursor-pointer group hover:border-royal-gold transition-all shadow-lg">
+                        <div class="aspect-square w-full overflow-hidden bg-royal-dark relative">
+                            <img src="${cover}" alt="${escapeAttr(cat)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+                            <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/65 border border-royal-gold/40 text-[10px] font-bold text-royal-gold">
+                                ${catPhotos.length} ફોટા
+                            </span>
+                            <div class="absolute bottom-2.5 left-3 right-3">
+                                <p class="text-sm font-bold text-royal-cream leading-tight truncate">${escapeAttr(cat)}</p>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+                return;
+            }
+
+            // Inside Specific Folder: show ALL photos together in a grid
+            const list = getFilteredPhotos();
+            bar.classList.remove('hidden');
+            document.getElementById('active-folder-title').textContent = currentCategory;
+            document.getElementById('active-folder-count').textContent = `${list.length} ફોટા`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-sm text-royal-cream/65">આ ફોલ્ડરમાં હજુ કોઈ ફોટો નથી.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map((p, idx) => {
+                const isSelected = selectedPhotoIds.has(p.id);
+                return `
+                <div class="relative rounded-2xl overflow-hidden bg-royal-card border ${isSelected ? 'border-[#25D366] ring-2 ring-[#25D366]/60' : 'border-royal-gold/25'} shadow-md aspect-square group">
+                    <img src="${p.dataUrl}" alt="${escapeAttr(p.title || p.category)}" onclick="openLightbox(${idx})"
+                         class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300">
+                    <!-- Select Checkmark Button -->
+                    <button onclick="event.stopPropagation(); toggleSelectPhoto('${escapeAttr(p.id)}')"
+                            class="absolute top-2 left-2 w-7 h-7 rounded-full flex items-center justify-center border ${isSelected ? 'bg-[#25D366] border-white text-white' : 'bg-black/55 border-white/60 text-white/90'}">
+                        <i class="fa-solid ${isSelected ? 'fa-check' : 'fa-plus'} text-xs"></i>
+                    </button>
+                    ${isAdminUnlocked ? `
+                    <button onclick="event.stopPropagation(); deletePhoto('${escapeAttr(p.id)}')"
+                            class="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-600/85 text-white flex items-center justify-center border border-white/40">
+                        <i class="fa-solid fa-trash-can text-[11px]"></i>
+                    </button>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        // ==================== SELECTION -> WHATSAPP ====================
+        function toggleSelectPhoto(id) {
+            if (selectedPhotoIds.has(id)) selectedPhotoIds.delete(id);
+            else selectedPhotoIds.add(id);
+            updateSelectionBar();
+            renderGallery();
+        }
+
+        function clearSelection() {
+            selectedPhotoIds.clear();
+            updateSelectionBar();
+            renderGallery();
+        }
+
+        function updateSelectionBar() {
+            const bar = document.getElementById('selection-bar');
+            const cnt = document.getElementById('selected-count');
+            cnt.textContent = selectedPhotoIds.size;
+            if (selectedPhotoIds.size > 0) bar.classList.remove('hidden');
+            else bar.classList.add('hidden');
+        }
+
+        function sendSelectedToWhatsApp() {
+            const chosen = photos.filter(p => selectedPhotoIds.has(p.id));
+            if (!chosen.length) return;
+            const lines = chosen.map((p, i) => `${i + 1}. *${p.category}*${p.title ? ' — ' + p.title : ''}`);
+            const msg = `નમસ્તે *MARUTI EVENTS*!%0Aમને આ ડિઝાઇન ગમી છે:%0A%0A${encodeURIComponent(lines.join('\n'))}%0A%0Aકૃપા કરીને ભાવ અને તારીખની માહિતી આપો.`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // ==================== LIGHTBOX + SWIPE + ZOOM ====================
+        function resetLightboxZoom() {
+            lbScale = 1;
+            lbTranslateX = 0;
+            lbTranslateY = 0;
+            applyLightboxTransform();
+        }
+
+        function applyLightboxTransform() {
+            const img = document.getElementById('lb-img');
+            if (img) img.style.transform = `translate(${lbTranslateX}px, ${lbTranslateY}px) scale(${lbScale})`;
+        }
+
+        function initLightboxGestures() {
+            const area = document.getElementById('lb-swipe-area');
+            const img = document.getElementById('lb-img');
+            if (!area || !img) return;
+
+            area.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    lbIsSwiping = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    lbPinchStartDist = Math.hypot(dx, dy);
+                    lbPinchStartScale = lbScale;
+                } else if (e.touches.length === 1) {
+                    const now = Date.now();
+                    if (now - lbLastTap < 280) {
+                        if (lbScale > 1.2) resetLightboxZoom();
+                        else {
+                            lbScale = 2.4;
+                            lbTranslateX = 0;
+                            lbTranslateY = 0;
+                            applyLightboxTransform();
+                        }
+                        lbLastTap = 0;
+                        return;
+                    }
+                    lbLastTap = now;
+                    lbStartX = e.touches[0].clientX;
+                    lbStartY = e.touches[0].clientY;
+                    lbIsSwiping = true;
+                }
+            }, { passive: true });
+
+            area.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && lbPinchStartDist > 0) {
+                    e.preventDefault();
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    lbScale = Math.min(Math.max(1, lbPinchStartScale * (dist / lbPinchStartDist)), 4);
+                    if (lbScale === 1) { lbTranslateX = 0; lbTranslateY = 0; }
+                    applyLightboxTransform();
+                } else if (e.touches.length === 1 && lbIsSwiping && lbScale > 1.05) {
+                    e.preventDefault();
+                    lbTranslateX += e.touches[0].clientX - lbStartX;
+                    lbTranslateY += e.touches[0].clientY - lbStartY;
+                    lbStartX = e.touches[0].clientX;
+                    lbStartY = e.touches[0].clientY;
+                    applyLightboxTransform();
+                }
+            }, { passive: false });
+
+            area.addEventListener('touchend', (e) => {
+                if (e.touches.length === 0 && lbIsSwiping && lbScale <= 1.05 && e.changedTouches.length === 1) {
+                    const diffX = e.changedTouches[0].clientX - lbStartX;
+                    if (Math.abs(diffX) > 45) {
+                        if (diffX < 0) stepLightbox(1);
+                        else stepLightbox(-1);
+                    }
+                }
+                if (e.touches.length < 2) lbPinchStartDist = 0;
+                lbIsSwiping = false;
+            }, { passive: true });
+
+            img.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                lbScale = Math.min(Math.max(1, lbScale + (e.deltaY < 0 ? 0.2 : -0.2)), 4);
+                if (lbScale === 1) { lbTranslateX = 0; lbTranslateY = 0; }
+                applyLightboxTransform();
+            }, { passive: false });
+        }
+
+        function openLightbox(idx) {
+            const list = getFilteredPhotos();
+            if (!list[idx]) return;
+            activeLightboxIdx = idx;
+            resetLightboxZoom();
+            updateLightboxContent();
+            document.getElementById('lightbox').classList.remove('hidden');
+            history.pushState({ view: 'lightbox', idx }, '');
+        }
+
+        function updateLightboxContent() {
+            const list = getFilteredPhotos();
+            const p = list[activeLightboxIdx];
+            if (!p) return;
+            document.getElementById('lb-img').src = p.dataUrl;
+            document.getElementById('lb-category').textContent = p.category;
+            document.getElementById('lb-title').textContent = p.title || '';
+            document.getElementById('lb-counter').textContent = `${activeLightboxIdx + 1} / ${list.length}`;
+
+            const selBtn = document.getElementById('lb-select-btn');
+            const isSel = selectedPhotoIds.has(p.id);
+            selBtn.innerHTML = isSel
+                ? '<i class="fa-solid fa-circle-check text-[#25D366]"></i> Selected'
+                : '<i class="fa-regular fa-circle-check"></i> Select';
+
+            document.getElementById('lb-delete-btn').classList.toggle('hidden', !isAdminUnlocked);
+        }
+
+        function stepLightbox(dir) {
+            const list = getFilteredPhotos();
+            if (!list.length) return;
+            activeLightboxIdx = (activeLightboxIdx + dir + list.length) % list.length;
+            resetLightboxZoom();
+            updateLightboxContent();
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox');
+            if (!lb || lb.classList.contains('hidden')) return;
+            lb.classList.add('hidden');
+            resetLightboxZoom();
+            if (history.state && history.state.view === 'lightbox') history.back();
+        }
+
+        function toggleSelectCurrentLightbox() {
+            const p = getFilteredPhotos()[activeLightboxIdx];
+            if (!p) return;
+            toggleSelectPhoto(p.id);
+            updateLightboxContent();
+        }
+
+        function bookCurrentLightbox() {
+            const p = getFilteredPhotos()[activeLightboxIdx];
+            if (!p) return;
+            const msg = `નમસ્તે *MARUTI EVENTS*!%0Aમારે *${encodeURIComponent(p.category)}* ની આ ડિઝાઇન (${encodeURIComponent(p.title || 'Selected Photo')}) બુક કરવી છે.`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+        }
+
+        async function deleteCurrentLightboxPhoto() {
+            const p = getFilteredPhotos()[activeLightboxIdx];
+            if (!p) return;
+            await deletePhoto(p.id);
+            closeLightbox();
+        }
+
+        // Phone / Browser Back Button Handler
+        window.addEventListener('popstate', () => {
+            const lb = document.getElementById('lightbox');
+            if (lb && !lb.classList.contains('hidden')) {
+                lb.classList.add('hidden');
+                resetLightboxZoom();
+                return;
+            }
+            const modals = ['add-modal', 'categories-modal', 'pin-modal'];
+            for (const m of modals) {
+                const el = document.getElementById(m);
+                if (el && !el.classList.contains('hidden')) {
+                    el.classList.add('hidden');
+                    return;
+                }
+            }
+            if (currentCategory !== 'All') setCategory('All', true);
+        });
+
+        // ==================== ADMIN ACTIONS ====================
+        function updateAdminUI() {
+            document.getElementById('btn-add-photo').classList.toggle('hidden', !isAdminUnlocked);
+            document.getElementById('btn-categories').classList.toggle('hidden', !isAdminUnlocked);
+            document.getElementById('admin-lock-icon').className = isAdminUnlocked
+                ? 'fa-solid fa-lock-open text-emerald-400'
+                : 'fa-solid fa-lock text-royal-gold';
+            document.getElementById('admin-btn-label').textContent = isAdminUnlocked ? 'Unlocked' : 'Admin';
+            renderGallery();
+        }
+
+        function openAdminAction() {
+            if (isAdminUnlocked) openCategoriesModal();
+            else {
+                document.getElementById('admin-pin-input').value = '';
+                document.getElementById('admin-pin-error').classList.add('hidden');
+                document.getElementById('pin-modal').classList.remove('hidden');
+            }
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        }
+
+        function handleAdminPinSubmit(e) {
+            e.preventDefault();
+            const val = document.getElementById('admin-pin-input').value.trim();
+            if (val === adminPin) {
+                isAdminUnlocked = true;
+                closePinModal();
+                updateAdminUI();
+                showToast('Admin અનલૉક થયું!');
+            } else {
+                document.getElementById('admin-pin-error').classList.remove('hidden');
+            }
+        }
+
+        function lockAdmin() {
+            isAdminUnlocked = false;
+            closeCategoriesModal();
+            updateAdminUI();
+            showToast('Admin લૉક થઈ ગયું!');
+        }
+
+        function openAddPhotoModal() {
+            if (!isAdminUnlocked) return openAdminAction();
+            renderCategoryUI();
+            if (currentCategory !== 'All') document.getElementById('photo-category').value = currentCategory;
+            document.getElementById('add-modal').classList.remove('hidden');
+        }
+
+        function closeAddPhotoModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+        }
+
+        async function handleAddPhoto(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('photo-file');
+            const files = Array.from(fileInput.files || []);
+            if (!files.length) return;
+
+            const category = document.getElementById('photo-category').value;
+            const title = document.getElementById('photo-title').value.trim();
+            const prog = document.getElementById('upload-progress');
+            const btn = document.getElementById('upload-submit-btn');
+
+            prog.classList.remove('hidden');
+            btn.disabled = true;
+
+            try {
+                for (let i = 0; i < files.length; i++) {
+                    prog.textContent = `Uploading ${i + 1} / ${files.length}...`;
+                    const dataUrl = await compressImage(files[i], 1000, 0.72);
+                    const id = 'ph-' + Date.now() + '-' + i;
+                    const photoObj = { id, category, title, dataUrl, createdAt: Date.now() + i };
+                    if (cloudReady && db && user) {
+                        await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'photos', id), photoObj);
+                    } else {
+                        photos.unshift(photoObj);
+                    }
+                }
+                fileInput.value = '';
+                document.getElementById('photo-title').value = '';
+                closeAddPhotoModal();
+                renderGallery();
+                showToast(`${files.length} ફોટા સેવ થઈ ગયા!`);
+            } catch (err) {
+                console.error(err);
+                showToast('Upload error! ફરી પ્રયાસ કરો.');
+            } finally {
+                prog.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        async function deletePhoto(id) {
+            if (!isAdminUnlocked) return;
+            if (cloudReady && db && user) {
+                await deleteDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'photos', id));
+            }
+            photos = photos.filter(p => p.id !== id);
+            selectedPhotoIds.delete(id);
+            updateSelectionBar();
+            renderGallery();
+            showToast('ફોટો ડિલીટ થઈ ગયો!');
+        }
+
+        function openCategoriesModal() {
+            if (!isAdminUnlocked) return openAdminAction();
+            renderCategoryUI();
+            document.getElementById('categories-modal').classList.remove('hidden');
+        }
+
+        function closeCategoriesModal() {
+            document.getElementById('categories-modal').classList.add('hidden');
+        }
+
+        async function addCategory() {
+            const inp = document.getElementById('new-cat-name');
+            const name = inp.value.trim();
+            if (!name) return;
+            if (categories.includes(name)) return showToast('આ ફોલ્ડર પહેલેથી છે!');
+            categories.push(name);
+            inp.value = '';
+            renderCategoryUI();
+            renderGallery();
+            await saveSettingsToCloud();
+            showToast('નવું ફોલ્ડર ઉમેરાઈ ગયું!');
+        }
+
+        async function renameCategory(idx) {
+            const oldName = categories[idx];
+            const newName = prompt('ફોલ્ડરનું નવું નામ લખો:', oldName);
+            if (!newName || !newName.trim() || newName.trim() === oldName) return;
+            categories[idx] = newName.trim();
+            renderCategoryUI();
+            renderGallery();
+            await saveSettingsToCloud();
+            showToast('નામ બદલાઈ ગયું!');
+        }
+
+        async function deleteCategory(idx) {
+            if (categories.length <= 1) return showToast('ઓછામાં ઓછું 1 ફોલ્ડર રાખવું જરૂરી છે.');
+            categories.splice(idx, 1);
+            if (currentCategory !== 'All' && !categories.includes(currentCategory)) currentCategory = 'All';
+            renderCategoryUI();
+            renderGallery();
+            await saveSettingsToCloud();
+            showToast('ફોલ્ડર ડિલીટ થઈ ગયું!');
+        }
+
+        async function changeAdminPin() {
+            const p = document.getElementById('new-admin-pin').value.trim();
+            if (p.length < 4) return showToast('ઓછામાં ઓછા 4 અંકનો PIN નાખો.');
+            adminPin = p;
+            document.getElementById('new-admin-pin').value = '';
+            await saveSettingsToCloud();
+            showToast('નવો PIN સેવ થઈ ગયો!');
+        }
+
+        async function handleLogoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const dataUrl = await compressImage(file, 400, 0.85);
+            brandLogoUrl = dataUrl;
+            const img = document.getElementById('brand-logo-img');
+            img.src = dataUrl;
+            img.style.display = '';
+            document.getElementById('brand-logo-fallback').classList.add('hidden');
+            await saveSettingsToCloud();
+            showToast('લોગો અપડેટ થઈ ગયો!');
+        }
+
+        // Expose functions globally for inline HTML handlers
+        window.setCategory = setCategory;
+        window.openAdminAction = openAdminAction;
+        window.closePinModal = closePinModal;
+        window.handleAdminPinSubmit = handleAdminPinSubmit;
+        window.lockAdmin = lockAdmin;
+        window.openAddPhotoModal = openAddPhotoModal;
+        window.closeAddPhotoModal = closeAddPhotoModal;
+        window.handleAddPhoto = handleAddPhoto;
+        window.deletePhoto = deletePhoto;
+        window.openCategoriesModal = openCategoriesModal;
+        window.closeCategoriesModal = closeCategoriesModal;
+        window.addCategory = addCategory;
+        window.renameCategory = renameCategory;
+        window.deleteCategory = deleteCategory;
+        window.changeAdminPin = changeAdminPin;
+        window.handleLogoUpload = handleLogoUpload;
+        window.toggleSelectPhoto = toggleSelectPhoto;
+        window.clearSelection = clearSelection;
+        window.sendSelectedToWhatsApp = sendSelectedToWhatsApp;
+        window.openLightbox = openLightbox;
+        window.stepLightbox = stepLightbox;
+        window.closeLightbox = closeLightbox;
+        window.toggleSelectCurrentLightbox = toggleSelectCurrentLightbox;
+        window.bookCurrentLightbox = bookCurrentLightbox;
+        window.deleteCurrentLightboxPhoto = deleteCurrentLightboxPhoto;
+
+        window.onload = () => {
+            initLightboxGestures();
+            initGallery();
+        };
+    </script>
+</body>
+</html>
